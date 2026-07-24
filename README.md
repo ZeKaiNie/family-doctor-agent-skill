@@ -1,31 +1,48 @@
-<h1 align="center">
-  🩺 Family Doctor Agent Skill 3.0
-</h1>
+<div align="center">
 
-<p align="center">
-  <b>让 Agent 现查现证、持久化档案、换窗口秒接手的健康管理方法层</b>
+# 🩺 Family Doctor Agent Skill
+
+### 让 Agent 现查现证、持久化档案、换窗口秒接手的健康管理方法层
+
+<p>
+  <a href="https://github.com/ZeKaiNie/family-doctor-agent-skill/actions"><img src="https://img.shields.io/badge/Agent%20Skills-compatible-6f42c1?style=flat" alt="Agent Skills compatible"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat" alt="MIT License"></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat&logo=python&logoColor=white" alt="Python 3.9+"></a>
+  <a href="https://github.com/ZeKaiNie/family-doctor-agent-skill/pulls"><img src="https://img.shields.io/badge/PRs-welcome-8957e5?style=flat" alt="PRs welcome"></a>
+  <a href="README_EN.md"><img src="https://img.shields.io/badge/English-README-f1e05a?style=flat" alt="English README"></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/topics/ai-agent"><img src="https://img.shields.io/badge/AI--Agent-Protocol%20Layer-blueviolet?style=for-the-badge&logo=openai" alt="AI Agent Protocol Layer"></a>
-  <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License"></a>
-  <a href="README_EN.md"><img src="https://img.shields.io/badge/Language-English-orange?style=for-the-badge" alt="English README"></a>
+<p>
+  <a href="#-为什么是方法层">为什么是方法层</a> •
+  <a href="#-五阶段工作管线">工作管线</a> •
+  <a href="#-核心能力">核心能力</a> •
+  <a href="#-快速开始">快速开始</a> •
+  <a href="#-兼容安装">兼容安装</a> •
+  <a href="#-roadmap">Roadmap</a> •
+  <a href="#-faq">FAQ</a>
 </p>
+
+<sub>方法层，不是医学知识库 · 现查现证 · 本地持久化 · 开窗即读 · 交付前自审</sub>
+
+</div>
 
 ---
 
-## 💡 这是什么？
+## 💡 为什么是方法层？
 
-Family Doctor Agent Skill **不是医学知识库**，而是一套约束 Agent 工作方式的协议层：
+Family Doctor Agent Skill **不是医学知识库**，而是一套约束 Agent 工作方式的协议层。它只解决三个长期痛点：
 
-1. **怎么查资料**：涉及剂量、安全、相互作用、指南和时效性结论时，实时检索最新权威来源，标注来源、日期和链接，不凭记忆下结论。
-2. **怎么存病人数据**：用本地 Markdown 模板保存成员身份、时间轴、现用干预、SOAP 和 SBAR，保留日期与来源。
-3. **怎么跨窗口接手**：每次新对话先读取 `member_index.md`，再按清单展开档案，让 Agent 快速重建全貌，病人不必重复输入。
+| 传统医疗 AI | 本项目 |
+| :--- | :--- |
+| 知识写死在提示词或文件里，容易过时 | **现查现证**：涉及剂量、安全、相互作用、指南和时效性结论时，实时检索并引用来源 |
+| 依赖聊天记忆，换窗口就丢上下文 | **本地持久档案**：用 Markdown Schema 保存成员身份、时间轴、现用干预、SOAP 和 SBAR |
+| 每次新会话都要重新讲一遍病史 | **开窗即读**：先读 `member_index.md`，按清单秒重建病人全貌 |
+| 模型口算体检、剂量和代谢数字 | **Python 计算器**：所有数值可追溯到输入、单位和函数输出 |
+| 直接给出看似完整的答案 | **交付前自审**：来源、数值、一致性、红队视角、不确定性和红旗逐项复核 |
 
-医学知识会更新，模型也可能犯错；本项目因此不把医学事实写死在仓库里。它只提供协议、数据结构、审计流程和严谨计算器。
+医学知识会更新，模型也可能犯错；本仓库因此不保存固定医学事实，只提供协议、数据结构、计算器和测试。
 
-## 🏛️ 工作管线
+## 🏛️ 五阶段工作管线
 
 ```mermaid
 flowchart TD
@@ -33,7 +50,7 @@ flowchart TD
     S0 --> S1[Stage 1: 意图分类与研究计划<br/>不挂载医学知识库]
     S1 --> S2[Stage 2: 实时取证<br/>权威来源 + 日期 + 链接]
     S2 --> S3[Stage 3: 三维流程审计<br/>问题清单 + 计算器]
-    S3 --> S35[Stage 3.5: 交付前自审<br/>来源/数值/一致性/红队/红旗]
+    S3 --> S35[Stage 3.5: 交付前自审<br/>来源 / 数值 / 一致性 / 红队 / 红旗]
     S35 --> S4[Stage 4: 患者版 + SBAR<br/>带时间戳写回并更新 Index]
     S4 --> A
 ```
@@ -42,21 +59,28 @@ flowchart TD
 
 ## 🔥 核心能力
 
-### 1. 现查现证
+- 🔎 **现查现证**<br>
+  [`evidence_sourcing.md`](resources/protocols/evidence_sourcing.md) 规定何时必须联网、来源优先级、引用格式，以及证据不足或冲突时如何表达不确定性。
 
-[`resources/protocols/evidence_sourcing.md`](resources/protocols/evidence_sourcing.md) 规定：
+- 🗂️ **本地持久化**<br>
+  用 [`member_index.md`](resources/templates/member_index.md) 作为成员档案入口，串起成员档案卡、健康时间轴、现用干预、SOAP 和 SBAR。
 
-* 哪些问题必须联网查证；
-* 权威指南、官方机构、系统综述和原始研究的优先级；
-* 每条关键结论的来源、日期和链接格式；
-* 证据不足或冲突时如何表达不确定性；
-* 不把查到的医学事实固化为仓库知识。
+- ⚡ **开窗即读**<br>
+  新 Agent / 新窗口先读取 Index，再按需展开最新档案；病人不必重复输入已经保存的信息。
 
-### 2. 本地持久化与开窗即读
+- 🧮 **严谨数值计算**<br>
+  `clinical_calculator.py` 覆盖 eGFR、BMI/BMR/TDEE、蛋白质分配、睡眠节律和认知唤醒风险；输入、单位、输出和运行日期应可追溯。
 
-每位成员目录都以 [`member_index.md`](resources/templates/member_index.md) 作为入口。Index 指向成员档案卡、健康时间轴、现用干预、SOAP 和 SBAR 文件，并记录最后更新时间、未决问题和下次复查。
+- 🧭 **三维流程审计**<br>
+  按药理与器官毒性、营养与生化相互作用、代谢与系统应激逐项列问题、查证据、记录不确定性。
 
-推荐的会话顺序：
+- 🛡️ **交付前自审**<br>
+  [`self_review.md`](resources/protocols/self_review.md) 强制核对关键来源、数字复算、档案一致性、替代解释、不确定性和急重症红旗。
+
+- 🧾 **双轨交付**<br>
+  同时生成通俗的患者/家属行动计划和结构化 SBAR 医生沟通摘要，并带时间戳写回本地档案。
+
+## 📁 档案读取顺序
 
 ```text
 member_index.md
@@ -66,98 +90,32 @@ member_index.md
   → 写回档案并更新 member_index.md
 ```
 
-### 3. 严谨数值计算
-
-所有体检数据、单位换算、用药剂量、肾功能、营养、代谢和风险指数都应调用：
-
-```bash
-python scripts/clinical_calculator.py
-```
-
-当前计算器包括：
-
-* `calculate_egfr`
-* `calculate_bmi_bmr_tdee`
-* `calculate_macronutrient_distribution`
-* `evaluate_sleep_circadian_risk`
-* `evaluate_cognitive_arousal_load`
-
-计算器是数值工具，不是诊断工具；输入、单位、输出和运行日期应在档案中可追溯。
-
-### 4. 三维流程审计与双轨交付
-
-审计不提供固定医学结论，而是要求 Agent 逐项核对：
-
-* 药理与器官毒性：药物清单、剂量、相互作用、特殊人群和红旗；
-* 营养与生化相互作用：饮食、补剂、服用时间和需要检索的相互作用；
-* 代谢与系统应激：睡眠、活动、压力、症状时间线和环境变化。
-
-交付时同时生成患者/家属版行动计划和医生 SBAR 沟通摘要，并把带来源的结论写回本地。
-
-### 5. 交付前自审闸门
-
-[`resources/protocols/self_review.md`](resources/protocols/self_review.md) 要求在交付前检查：
-
-* 每条关键结论是否有来源、日期和可打开链接；
-* 所有数字是否可追溯到原始资料或 `clinical_calculator.py`，并抽查复算；
-* 证据、成员档案和会话前文是否一致；
-* 是否主动记录一个替代解释和它对置信度的影响；
-* 是否标注不确定性并漏检急重症红旗。
-
-任何一项不通过，都必须回到对应阶段修正，不能直接输出。
-
-## 📂 项目结构
-
-```text
-family-doctor-agent-skill/
-├── README.md
-├── README_EN.md
-├── AGENTS.md
-├── SKILL.md
-├── CONTRIBUTING.md
-├── LICENSE
-├── scripts/
-│   └── clinical_calculator.py
-├── tests/
-│   └── test_clinical_calculator.py
-└── resources/
-    ├── protocols/
-    │   ├── evidence_sourcing.md       # 如何检索、引用和处理不确定性
-    │   └── self_review.md             # 交付前自审与红队复核
-    ├── templates/
-    │   ├── member_index.md            # 开窗即读的成员入口清单
-    │   ├── family_member_profile.md   # 成员身份与长期基线
-    │   ├── health_timeline_log.md     # 带时间戳的检查与事件时间轴
-    │   ├── active_interventions.md    # 用药/补剂/饮食/训练与审计
-    │   ├── soap_consultation_template.md
-    │   └── sbar_doctor_ticket.md
-    └── examples/
-        └── father_case_study.md       # 方法落地示例
-```
-
 ## 🚀 快速开始
 
 ```bash
-git clone https://github.com/ZeKaiNie/family-doctor-agent-skill.git ~/.gemini/config/skills/family-doctor-agent-skill
-cd ~/.gemini/config/skills/family-doctor-agent-skill
+git clone https://github.com/ZeKaiNie/family-doctor-agent-skill.git
+cd family-doctor-agent-skill
 python scripts/clinical_calculator.py
 python -m pytest -q
 ```
 
-在自己的档案工作区为每位成员建立目录，并首先复制：
+为每位成员建立独立档案目录，首先复制：
 
-1. `resources/templates/member_index.md`
-2. `resources/templates/family_member_profile.md`
-3. `resources/templates/active_interventions.md`
-4. `resources/templates/health_timeline_log.md`
+```text
+resources/templates/member_index.md
+resources/templates/family_member_profile.md
+resources/templates/active_interventions.md
+resources/templates/health_timeline_log.md
+```
 
-新会话先读 Index，再按问题展开其它文件。涉及医学结论时遵循证据检索协议并实时查证。
+随后让新会话先读 Index，再按问题展开其它文件。涉及医学结论时遵循证据检索协议并实时查证。
 
 ## 🔌 兼容安装
 
-本项目采用 Agent Skills 的通用 `SKILL.md` 格式，并保留一个根目录 `AGENTS.md` 作为跨 Agent 通用入口。不要为不同 Agent 复制多份正文：优先让各工具直接发现仓库中的 `SKILL.md`，或使用符号链接/路径引用指向同一文件。
+本项目采用通用 `SKILL.md` 格式，并保留根目录 `AGENTS.md` 作为跨 Agent 入口。不同 Agent 不复制多份正文：优先发现同一个 `SKILL.md`，或用符号链接/路径引用指向它。
 
-### Claude Code
+<details>
+<summary><b>Claude Code</b></summary>
 
 项目级安装（推荐团队共享）：
 
@@ -166,48 +124,115 @@ mkdir -p .claude/skills/family-doctor-agent-skill
 ln -s ../../../SKILL.md .claude/skills/family-doctor-agent-skill/SKILL.md
 ```
 
-也可以将仓库目录放入个人技能目录 `~/.claude/skills/family-doctor-agent-skill/`。在 Claude Code 中用 `/skills` 检查发现结果；项目级 `AGENTS.md` 仍作为仓库工作规则。
+个人级目录：`~/.claude/skills/family-doctor-agent-skill/`。用 `/skills` 检查发现结果。
 
-### Gemini CLI / Antigravity
+</details>
 
-Gemini CLI 支持项目级 `.gemini/skills/`、用户级 `~/.gemini/skills/`，以及兼容别名 `.agents/skills/`。Antigravity 常用用户级 `~/.gemini/antigravity/skills/`。从仓库根执行：
+<details>
+<summary><b>Gemini CLI / Antigravity</b></summary>
+
+Gemini CLI 支持项目级 `.gemini/skills/`、用户级 `~/.gemini/skills/`，以及兼容别名 `.agents/skills/`。Antigravity 常用 `~/.gemini/antigravity/skills/`。
 
 ```bash
 mkdir -p .gemini/skills/family-doctor-agent-skill
 ln -s ../../../SKILL.md .gemini/skills/family-doctor-agent-skill/SKILL.md
 ```
 
-Gemini CLI 中用 `/skills list` 验证；Antigravity 若使用专用目录，可把同一仓库目录链接到 `~/.gemini/antigravity/skills/family-doctor-agent-skill`。需要时先在 Gemini CLI 中启用/信任 Skills 功能。
+Gemini CLI 中用 `/skills list` 验证；按需启用或信任 Skills 功能。
 
-### Cursor
+</details>
 
-Cursor 的项目规则入口是 `.cursor/rules/`。不复制正文时，直接在 Cursor 中打开仓库并将 `SKILL.md` 作为项目上下文；如果团队已启用基于文件的规则，可在 `.cursor/rules/` 建立指向根 `SKILL.md` 的符号链接（或使用团队现有的规则引用机制），确保单一事实源仍是 `SKILL.md`。根目录 `AGENTS.md` 同时保留给其它兼容 Agent。
+<details>
+<summary><b>Cursor</b></summary>
 
-### Codex 与其它 AGENTS.md 兼容 Agent
+Cursor 的项目规则入口是 `.cursor/rules/`。为避免第二份正文，直接将 `SKILL.md` 作为项目上下文；若团队使用文件规则，可在 `.cursor/rules/` 建立指向根 `SKILL.md` 的符号链接。根目录 `AGENTS.md` 继续作为通用项目规则。
 
-Codex 的项目级 Skills 目录是 `.agents/skills/`，用户级目录是 `~/.agents/skills/`：
+</details>
+
+<details>
+<summary><b>Codex 与其它 AGENTS.md 兼容 Agent</b></summary>
+
+Codex 项目级 Skills 目录是 `.agents/skills/`，用户级目录是 `~/.agents/skills/`：
 
 ```bash
 mkdir -p .agents/skills/family-doctor-agent-skill
 ln -s ../../../SKILL.md .agents/skills/family-doctor-agent-skill/SKILL.md
 ```
 
-其它遵循 `AGENTS.md` 开放格式的 Agent，直接从仓库根读取 `AGENTS.md`；该文件再指向 `SKILL.md`、证据协议和自审协议。这样无需为每个 Agent 维护一份正文。
+其它兼容 `AGENTS.md` 的 Agent 直接从仓库根读取 `AGENTS.md`。
 
-### 自定义 Agent 框架
+</details>
 
-将根目录 `SKILL.md` 作为 system prompt 或可按需加载的工作流文件，把 `resources/protocols/`、`resources/templates/` 和 `scripts/` 保留为同一仓库中的文件库。启动时先读取成员档案目录的 `member_index.md`，不要把医学事实预先塞入 system prompt。
+<details>
+<summary><b>自定义 Agent 框架</b></summary>
+
+把根目录 `SKILL.md` 作为 system prompt 或按需加载的工作流文件，把 `resources/protocols/`、`resources/templates/` 和 `scripts/` 作为同一仓库的文件库。启动时先读成员档案目录的 `member_index.md`。
+
+</details>
+
+## 🗺️ Roadmap
+
+- [ ] 扩展更多可验证的计算器函数与测试
+- [ ] 增加更多 Agent 兼容入口和自动发现示例
+- [ ] 丰富不含医学知识固化的示例档案库
+- [ ] 提供更多语言版本的协议与模板说明
+
+## ⭐ Star History
+
+<div align="center">
+  <a href="https://www.star-history.com/#ZeKaiNie/family-doctor-agent-skill">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ZeKaiNie/family-doctor-agent-skill&amp;type=Date&amp;theme=dark">
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ZeKaiNie/family-doctor-agent-skill&amp;type=Date">
+      <img src="https://api.star-history.com/svg?repos=ZeKaiNie/family-doctor-agent-skill&amp;type=Date" alt="Star History Chart">
+    </picture>
+  </a>
+</div>
+
+## ❓ FAQ
+
+<details>
+<summary><b>会不会把我的隐私数据上传到仓库？</b></summary>
+
+本项目只规定本地档案如何组织，不会自动上传任何病人数据。请由使用者自行管理本地文件、权限、备份和脱敏。
+
+</details>
+
+<details>
+<summary><b>为什么不内置医学知识？</b></summary>
+
+医学知识会更新且依赖具体人群、地区和时间。本项目的核心价值是规范 Agent 现查现证、引用来源、记录个体状态和复核输出，而不是维护容易过时的事实表。
+
+</details>
+
+<details>
+<summary><b>能替代医生吗？</b></summary>
+
+不能。本项目用于研究、健康管理辅助和与医生沟通的结构化记录，不构成诊断、处方或最终医疗决策。急症和治疗调整应遵循正规医疗流程。
+
+</details>
+
+<details>
+<summary><b>五类意图是不是五套医学知识库？</b></summary>
+
+不是。它们只是帮助 Agent 规划研究范围的分类维度；具体医学结论必须针对当前问题实时取证。
+
+</details>
 
 ## 🧪 方法落地示例
 
-[`resources/examples/father_case_study.md`](resources/examples/father_case_study.md) 展示如何用统一文件名、时间戳、干预审计和随访模板组织一个家庭成员档案；档案入口应为 `member_index.md`。
+[`resources/examples/father_case_study.md`](resources/examples/father_case_study.md) 展示如何用统一文件名、时间戳、干预审计和随访模板组织家庭成员档案；档案入口应为 `member_index.md`。
 
 ## ⚖️ 免责声明
 
 本项目用于研究、健康管理辅助和与医生沟通的结构化记录，不构成医疗诊断、处方或最终决策。出现急重症红旗时请立即联系急救或前往正规医疗机构；所有药物和治疗调整遵循执业医生意见。
 
-## 🤝 贡献
+## 🤝 贡献与许可
 
 欢迎改进协议、模板、计算器和测试。请不要把具体医学事实、固定剂量表或会过时的指南摘要提交到仓库；需要表达医学结论时，改进“如何检索、引用和记录”的方法。
 
 本项目采用 [MIT License](LICENSE)。
+
+<div align="center">
+  <sub>Built for durable context, cautious evidence, and better handoffs.</sub>
+</div>

@@ -7,11 +7,12 @@
 
 ## 1. 档案架构
 
-在 `家庭健康档案库/老爸/` 下划分为 4 个标准文件：
-- `member_profile.md` (基础信息、基因/过敏史、7大诊断)
-- `medical_archive_timeline.md` (全量 18 份检查单与时间戳数据库)
-- `active_meds_supplements.md` (在用药/补剂冲突审计及停用日志)
-- `consultation_history.md` (历次AI问诊诊断、肾穿刺决策及给医生沟通单)
+在 `家庭健康档案库/老爸/` 下划分为 5 个标准文件：
+- `member_index.md` (新会话开窗即读的档案入口清单)
+- `family_member_profile.md` (基础信息、基因/过敏史、既往史)
+- `health_timeline_log.md` (全量 18 份检查单与时间戳数据库)
+- `active_interventions.md` (在用药/补剂冲突审计及停用日志)
+- `soap_consultation_template.md` (历次 AI 问诊诊断、肾穿刺决策及给医生沟通单)
 
 ---
 

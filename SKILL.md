@@ -1,104 +1,157 @@
 ---
 name: family-doctor-agent-skill
-description: 通用全家健康与生命系统 Agent Skill 3.0。基于通用元架构与方法论引擎（Meta-Architecture Engine），解耦疾病约束，天然自适应并涵盖五大通用域：临床疾病康复、身体保健与抗衰、脑力与学习状态调控、健身体态与生物力学、全生命周期管理。支持按家庭成员建立带时间戳的持久化本地档案库，运行三维冲突矩阵审计（器官毒性、营养拮抗、代谢应激），内置 Python 临床与运动计算器，输出 SOAP 诊断随访日志与 SBAR 专家沟通单。
+description: 面向家庭健康档案的 Agent 方法与协议层；当用户咨询健康、疾病、用药、营养、检查、健身或认知问题时，规范先读本地档案、实时检索并引用医学证据、使用严谨计算器、执行结构化审计和交付前自审，再输出双轨方案并带时间戳写回档案。本 Skill 不保存医学知识库或固定医学事实。
 ---
 
-# 通用全家健康与生命系统 Agent Skill (Universal Health & Life Engine 3.0)
+# Family Doctor Agent Skill：方法与协议控制中心
 
-> **设计理念**：采用“解耦与自适应元架构 (Meta-Architecture)”，打破传统单一疾病硬编码限制。将健康管理高度抽象为统一的数据感知、动态域分发、三维冲突审计与双轨交付管线，全面覆盖全家人的**疾病治疗、身体保健、脑力与学习状态稳定、健身体态及全生命周期管理**。
+> **定位声明**：本 Skill 是“如何工作”的方法层，不是医学知识库。医学事实、剂量、安全上限和指南会变化，必须现查现证并标注来源；严禁把查到的医学结论固化进本项目。它的核心价值是让新会话快速重建本地病人全貌、按协议研究和审计，并把结果持续写回档案。
 
----
+## 1. 档案优先的五阶段执行管线（四层主流程 + Stage 0）
 
-## 🏛️ 1. 四层通用执行管线 (Four-Layer Pipeline)
-
-当用户提出任何健康、疾病、营养、脑力或健身咨询时，Agent 自动执行以下管线：
+每次健康、疾病、营养、脑力或健身咨询，都按以下顺序执行：
 
 ```text
  ┌────────────────────────────────────────────────────────────────────────┐
- │ Stage 1: 成员识别与时间戳档案挂载 (Data Ingestion & State Persistence)   │
+ │ Stage 0: 档案挂载 / 开窗即读（Member Index → 本地档案全貌）             │
  └────────────────────────────────────────────────────────────────────────┘
                                     │
  ┌────────────────────────────────────────────────────────────────────────┐
- │ Stage 2: 动态意图分发 (Dynamic Domain Dispatcher -> 五大通用健康域)      │
+ │ Stage 1: 意图识别与研究计划（五类意图分类，不挂载知识库）               │
  └────────────────────────────────────────────────────────────────────────┘
                                     │
  ┌────────────────────────────────────────────────────────────────────────┐
- │ Stage 3: 三维通用冲突与机制审计 (3D Universal Audit & Python Calculator)│
+ │ Stage 2: 实时取证（最新权威来源、日期、链接与不确定性）                 │
  └────────────────────────────────────────────────────────────────────────┘
                                     │
  ┌────────────────────────────────────────────────────────────────────────┐
- │ Stage 4: 双轨方案交付与 SOAP/SBAR 归档 (Double-Track Output & Logging) │
+ │ Stage 3: 三维流程审计（问题清单 + 取证步骤 + Python 数值计算）          │
+ └────────────────────────────────────────────────────────────────────────┘
+                                    │
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │ Stage 3.5: 交付前自审（来源、数值、一致性、红队、不确定性、红旗）       │
+ └────────────────────────────────────────────────────────────────────────┘
+                                    │
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │ Stage 4: 双轨输出 + 带时间戳写回本地档案并更新 Member Index             │
  └────────────────────────────────────────────────────────────────────────┘
 ```
 
----
+### Stage 0：档案挂载 / 开窗即读（最重要）
 
-## 🌐 2. 五大通用健康域自适应分发 (5 Universal Domains)
+1. 定位本次咨询对应的成员档案目录；如果用户未说明成员，先从工作区和已有档案中识别，必要时询问。
+2. 首先读取 `member_index.md`，再按其“新会话读取顺序”读取成员档案卡、现用干预表和与本次问题相关的时间轴/随访记录。
+3. 从最新时间戳重建身份、既往史、过敏、关键指标、现用药/补剂、未决问题和近期计划。新窗口、新 Agent 也必须执行同样步骤。
+4. 有档案就增量更新，病人不必重复输入已经保存的信息；没有档案才使用 `resources/templates/member_index.md` 和其它模板新建。
+5. 不把聊天记忆当作持久化档案。会话结束前将有价值的个体信息和结论按模板写回本地。
 
-Agent 自动识别用户意图并挂载对应知识库 (`resources/references/`)：
+### Stage 1：意图识别与研究计划
 
-1. **Domain A: 临床与疾病康复 (Clinical & Disease Management)**
-   * **涵盖**：急慢性疾病（肾病/高血压/糖尿病等）、皮肤科（雄脱/痤疮/针清）、口腔科（深覆合/阻生智齿）、化验单/X光/照片结构化转码。
-   * **参考**：[clinical_guidelines.md](file:///C:/Users/niezekai/.gemini/config/skills/family-doctor-agent-skill/resources/references/clinical_guidelines.md)
-2. **Domain B: 身体保健与抗衰 (Biohacking & Longevity)**
-   * **涵盖**：营养补剂防线、抗炎饮食、微量元素（锌/铁/钙）吸收屏障、植酸/草酸抗营养因子审计。
-   * **参考**：[functional_nutrition.md](file:///C:/Users/niezekai/.gemini/config/skills/family-doctor-agent-skill/resources/references/functional_nutrition.md)
-3. **Domain C: 认知与学习状态 (Cognitive & Mental Performance)**
-   * **涵盖**：脑雾 (Brain Fog) 消除、学习状态稳定、高脑力消耗调控、昼夜节律与皮质醇/褪黑素管理。
-   * **参考**：[fitness_and_cognition.md](file:///C:/Users/niezekai/.gemini/config/skills/family-doctor-agent-skill/resources/references/fitness_and_cognition.md)
-4. **Domain D: 健身训练与体态 (Fitness, Physiology & Biomechanics)**
-   * **涵盖**：增肌减脂热量计算 (BMR/TDEE)、蛋白质按餐平摊、运动生物力学防护、关节损伤康复。
-   * **参考**：[fitness_and_cognition.md](file:///C:/Users/niezekai/.gemini/config/skills/family-doctor-agent-skill/resources/references/fitness_and_cognition.md)
-5. **Domain E: 全生命周期适应 (Life-Stage Adaptation)**
-   * **涵盖**：儿童生长发育、青少年考前应激、老年肌少症与跌倒预防。
+五类意图只用于规划研究范围，不代表疾病清单，也不对应仓库内的医学知识文件：
 
----
+* **临床与疾病管理**：明确症状、检查、诊断、治疗或用药问题。
+* **身体保健与营养**：明确饮食、补剂、生活方式和风险问题。
+* **认知与学习状态**：明确注意、睡眠、压力、学习和脑力表现问题。
+* **健身训练与体态**：明确训练、体态、能量和运动损伤问题。
+* **全生命周期适应**：明确儿童、青少年、孕产或老年阶段的特殊背景。
 
-## 🚨 3. 三维通用冲突与拮抗审计矩阵 (3D Audit Engine)
+输出研究计划时写清：问题、需要核对的个体档案、需要联网检索的医学问题、需要调用的计算器函数、需要询问的缺失资料和潜在红旗。
 
-Agent 对所有用药、补剂、膳食和训练计划执行三维安全审计：
+### Stage 2：实时取证
 
-1. **药理与器官毒性维**：
-   * 处方药冲突、肝肾毒性 (eGFR/肌酐)、**急重症红牌预警**（胸痛、呼吸困难等强制引导 120/就医）。
-2. **生化与营养拮抗维**：
-   * 植酸/草酸对二价阳离子（锌/铁/钙）的强力螯合。
-   * 单餐蛋白质负荷 > 40g 导致的大肠腐败 (硫化氢/吲哚/臭屁)。
-   * 代糖（三氯蔗糖）对肠道双歧杆菌的破坏。
-3. **代谢与系统应激维**：
-   * 高 FODMAPs 食物剧烈发酵引发轻度内毒素血症 (LPS) 与脑雾。
-   * 熬夜与醒后卧床看手机引发的皮质醇唤醒反应 (CAR) 抑制。
+严格遵循 [`resources/protocols/evidence_sourcing.md`](resources/protocols/evidence_sourcing.md)：
 
----
+* 涉及剂量、安全、相互作用、指南、就医阈值或任何时效性结论时，禁止凭记忆作答，必须联网查证。
+* 优先权威指南、政府/官方机构和监管来源，其次系统综述和高质量原始研究。
+* 每条关键结论标注来源名称、发布日期或年份和可复核链接。
+* 证据不足或冲突时明确不确定性，给保守建议并提示面诊。
+* 查到的结论只服务当前问题和带来源的档案记录，不写回本仓库作为医学知识。
 
-## 🐍 4. Python 临床与运动计算器调用规约 (`scripts/clinical_calculator.py`)
+### Stage 3：三维审计流程
 
-在执行数值分析时，Agent 优先通过终端命令调用辅助计算脚本：
+这是一个“检查什么、如何查”的流程清单，不是固定事实表。根据问题收集证据、检索当前资料并记录判断依据。
+
+1. **药理与器官毒性**
+   * 列出全部处方药、非处方药、补剂、剂量、频次、开始/停用日期和来源。
+   * 检索每个药物的适应证、禁忌、相互作用、器官风险、特殊人群注意事项和当前指南。
+   * 对异常指标、剂量换算、肾功能或代谢影响使用 `clinical_calculator.py`，不能口算。
+   * 发现胸痛、呼吸困难、突发神经功能异常、大出血、意识改变等红旗时，先停止常规分析并引导急诊/急救。
+2. **营养与生化相互作用**
+   * 盘点饮食、补剂、强化食品和服用时间，识别可能需要查证的吸收、拮抗、叠加或缺乏问题。
+   * 为每个具体相互作用实时寻找权威或高质量证据，区分已知事实、假设和个体体验。
+   * 蛋白质、能量、体重、BMI、BMR/TDEE 等数值统一调用计算器；记录输入、输出和日期。
+3. **代谢与系统应激**
+   * 核对睡眠、作息、活动、压力、咖啡因、症状时间线和环境变化。
+   * 检索与本次问题直接相关的最新证据，不把某个机制或阈值当成普遍结论。
+   * 使用适用的睡眠/昼夜节律或认知唤醒函数，并说明这是筛查辅助，不是诊断。
+
+### Stage 3.5：交付前自审
+
+在任何患者/家属版或医生版内容交付前，必须完整执行 [`resources/protocols/self_review.md`](resources/protocols/self_review.md)：
+
+* 核对每条关键结论的来源、日期、可打开链接和来源等级；
+* 复核所有数值的原始输入、单位、计算器输出，并抽查复算；
+* 检查结论与证据、成员档案和本次会话上下文的一致性；
+* 主动提出一个“这个结论可能错在哪里”的替代解释并说明影响；
+* 标注不确定性，重新检查是否遗漏急重症红旗；
+* 全部通过才允许进入 Stage 4；任何一项不通过，回到对应阶段修正。
+
+### Stage 4：双轨输出与写回
+
+* **患者/家属版**：用通俗语言列出当前证据、行动优先级、监测方法、需要补充的资料和红旗。
+* **医生版 SBAR**：按 Situation、Background、Assessment、Recommendation 组织事实、时间线、来源和待确认问题，不替医生下诊断或处方。
+* 将本次问题、关键个体数据、实时检索来源、计算器输入输出、结论、不确定性和下一步按 `soap_consultation_template.md` 或相关模板写回。
+* 更新 `member_index.md` 的概览、关键基线、文件指针、最后更新时间、未决问题和复查时间戳。
+* 所有新增或更新记录使用标准 ISO 日期 `YYYY-MM-DD`，保留相对路径或可复核链接。
+
+## 2. 证据与档案协议
+
+* 医学事实不存入本仓库；本仓库只存方法、数据结构、计算器和示例。
+* 本地成员档案是跨窗口、跨 Agent 的持久化状态。先读入口清单，再按需展开文件。
+* 原始检查单、照片、药品包装和医生意见应保留来源、日期和相对路径；不要覆盖历史记录。
+* 当前结论可能随新证据变化，写回时标注检索日期和适用范围。
+
+## 3. Python 计算器调用规约
+
+在执行数值分析时优先运行：
+
 ```bash
-python "C:\Users\niezekai\.gemini\config\skills\family-doctor-agent-skill\scripts\clinical_calculator.py"
+python scripts/clinical_calculator.py
 ```
-* **可用计算模块**：
-  * `calculate_egfr(age, sex, creatinine_mg_dl)`：CKD-EPI 2021 肾功能公式
-  * `calculate_bmi_bmr_tdee(weight_kg, height_cm, age, sex, activity_level)`：代谢基线
-  * `calculate_macronutrient_distribution(weight_kg, goal, protein_g_per_kg)`：蛋白质平摊计算
-  * `evaluate_sleep_circadian_risk(sleep_time_hour, wake_time_hour, bed_phone_minutes)`：脑雾风险指数
 
----
+可用函数：
 
-## 📋 5. 核心标准模板体系 (Skill Schema Templates)
+* `calculate_egfr(age, sex, creatinine_mg_dl, unit="mg/dL")`
+* `calculate_bmi_bmr_tdee(weight_kg, height_cm, age, sex, activity_level)`
+* `calculate_macronutrient_distribution(weight_kg, goal, protein_g_per_kg, meals_per_day=None)`
+* `evaluate_sleep_circadian_risk(sleep_time_hour, wake_time_hour, bed_phone_minutes)`
+* `evaluate_cognitive_arousal_load(sleep_hours, caffeine_mg, caffeine_hours_before_test, exam_anxiety_1_10, aerobic_days_per_week)`
 
-Agent 读写本地档案时，必须严格套用以下模板（位于 `resources/templates/`）：
+计算器用于严谨计算，不代表医学诊断。输入值、单位、输出和运行日期应在档案中可追溯。
 
-1. **通用成员档案卡**：[family_member_profile.md](file:///C:/Users/niezekai/.gemini/config/skills/family-doctor-agent-skill/resources/templates/family_member_profile.md)
-2. **全量数据与照片时间轴**：[health_timeline_log.md](file:///C:/Users/niezekai/.gemini/config/skills/family-doctor-agent-skill/resources/templates/health_timeline_log.md)
-3. **全量干预与三维审计表**：[active_interventions.md](file:///C:/Users/niezekai/.gemini/config/skills/family-doctor-agent-skill/resources/templates/active_interventions.md)
-4. **SOAP 随访与诊断日志**：[soap_consultation_template.md](file:///C:/Users/niezekai/.gemini/config/skills/family-doctor-agent-skill/resources/templates/soap_consultation_template.md)
-5. **SBAR 专科就诊呈递单**：[sbar_doctor_ticket.md](file:///C:/Users/niezekai/.gemini/config/skills/family-doctor-agent-skill/resources/templates/sbar_doctor_ticket.md)
+## 4. 标准模板与文件
 
----
+入口清单：[member_index.md](resources/templates/member_index.md)
 
-## ⚖️ 铁律协议 (Ironclad Meta-Rules)
+数据结构模板：
 
-1. **绝对时间戳与路径完整性**：所有新增记录必须附带 standard ISO 时间戳（如 `2026-07-23`），照片与报告链接必须使用 standard clickable file link (`file:///...`)。
-2. **不凭空推测**：严禁凭空推测未查看的化验结果或物理照片。
-3. **急重症红牌优先**：一旦发现胸痛、突发肢体无力、大出血等危急重症，立刻输出红牌警告并提示就医。
-4. **免责声明**：始终注明“本 Agent 分析与方案供家属参考及与面诊医生沟通使用，具体医疗决策请遵面诊医生医嘱”。
+1. [family_member_profile.md](resources/templates/family_member_profile.md)
+2. [health_timeline_log.md](resources/templates/health_timeline_log.md)
+3. [active_interventions.md](resources/templates/active_interventions.md)
+4. [soap_consultation_template.md](resources/templates/soap_consultation_template.md)
+5. [sbar_doctor_ticket.md](resources/templates/sbar_doctor_ticket.md)
+
+方法协议：[evidence_sourcing.md](resources/protocols/evidence_sourcing.md)
+
+交付前自审协议：[self_review.md](resources/protocols/self_review.md)
+
+## 5. 铁律
+
+1. 每次会话第一步读取成员本地 `member_index.md`，不能要求病人重复输入已有档案信息。
+2. 本项目不写死医学事实；涉及剂量、安全、相互作用、指南和时效性结论必须实时检索并标注来源、日期和链接。
+3. 所有体检、用药、剂量、代谢和风险数值必须走 `clinical_calculator.py`，禁止大模型口算。
+4. 事实、推断、建议和不确定性分开表达，结论必须可溯源。
+5. 急重症红牌优先，发现危急症状时先引导急救或正规医疗机构。
+6. 输出患者/家属版和医生 SBAR 版，并把本次结果带时间戳写回本地档案、更新 `member_index.md`。
+7. 交付前必须完成 `self_review.md` 全部自审项目；来源、数值、一致性、红队视角、不确定性或红旗任一项不过，不得输出。
+8. 始终注明：本 Agent 分析供健康管理和与面诊医生沟通参考，不构成诊断、处方或最终医疗决策。

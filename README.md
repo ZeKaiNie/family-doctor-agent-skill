@@ -3,187 +3,211 @@
 </h1>
 
 <p align="center">
-  <b>通用全家健康与生命系统 Agent Skill｜全场景 AI 私人医生与生命优化元架构</b>
+  <b>让 Agent 现查现证、持久化档案、换窗口秒接手的健康管理方法层</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/topics/ai-agent"><img src="https://img.shields.io/badge/AI--Agent-Skill%203.0-blueviolet?style=for-the-badge&logo=openai" alt="AI Agent Skill"></a>
+  <a href="https://github.com/topics/ai-agent"><img src="https://img.shields.io/badge/AI--Agent-Protocol%20Layer-blueviolet?style=for-the-badge&logo=openai" alt="AI Agent Protocol Layer"></a>
   <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License"></a>
   <a href="README_EN.md"><img src="https://img.shields.io/badge/Language-English-orange?style=for-the-badge" alt="English README"></a>
-  <img src="https://img.shields.io/badge/Evidence--Based-KDIGO%20%7C%20ADA%20%7C%20ESC-success?style=for-the-badge" alt="Evidence Based">
-</p>
-
-<p align="center">
-  <a href="#-项目亮点">项目亮点</a> •
-  <a href="#-架构图解">架构图解</a> •
-  <a href="#-五大通用健康域">五大健康域</a> •
-  <a href="#-三维冲突审计">三维审计</a> •
-  <a href="#-快速开始">快速开始</a> •
-  <a href="#-实战案例">实战案例</a> •
-  <a href="#-免责声明">免责声明</a>
 </p>
 
 ---
 
-## 💡 为什么选择 Family Doctor Skill 3.0？
+## 💡 这是什么？
 
-传统的医疗 AI 往往局限于“回答单次问答”或“硬编码几种疾病”，缺乏**长期的健康追踪、全局的生化机制剖析以及跨领域的自适应能力**。
+Family Doctor Agent Skill **不是医学知识库**，而是一套约束 Agent 工作方式的协议层：
 
-**Family Doctor Agent Skill 3.0** 是一套基于 **通用元架构与方法论引擎（Meta-Architecture Engine）** 的开源 AI 技能标准。它彻底解耦了疾病种类的限制，天然自适应并涵盖全家人的：
-* 🏥 **临床疾病康复**（肾脏慢病、高血压、糖尿病、皮肤科脱发/痤疮、口腔正畸等）
-* 🌿 **身体保健与抗衰**（补剂防线、抗炎饮食、植酸/草酸抗营养因子、微量元素吸收）
-* 🧠 **脑力与学习状态调控**（脑雾 Brain Fog 消除、昼夜节律、皮质醇/褪黑素、考前应激）
-* 🏋️ **健身体态与生物力学**（BMR/TDEE、蛋白质平摊计算、关节保护、肌肉合成）
-* 👶 **全生命周期适应**（儿童成长、青少年高压、老年肌少症/跌倒预防）
+1. **怎么查资料**：涉及剂量、安全、相互作用、指南和时效性结论时，实时检索最新权威来源，标注来源、日期和链接，不凭记忆下结论。
+2. **怎么存病人数据**：用本地 Markdown 模板保存成员身份、时间轴、现用干预、SOAP 和 SBAR，保留日期与来源。
+3. **怎么跨窗口接手**：每次新对话先读取 `member_index.md`，再按清单展开档案，让 Agent 快速重建全貌，病人不必重复输入。
 
----
+医学知识会更新，模型也可能犯错；本项目因此不把医学事实写死在仓库里。它只提供协议、数据结构、审计流程和严谨计算器。
 
-## 🏛️ 架构图解 (System Architecture)
-
-系统采用经典的**四层元架构管线**与**双轨交付机制**：
+## 🏛️ 工作管线
 
 ```mermaid
 flowchart TD
-    A[用户输入 / 报告单 / 物理照片 / 咨询问题] --> B[Layer 1: 成员身份识别与时间戳 EMR 挂载]
-    B --> C[Layer 2: 动态意图分发器 Domain Dispatcher]
-    
-    C --> D1[Domain A: 临床与疾病康复]
-    C --> D2[Domain B: 身体保健与抗衰]
-    C --> D3[Domain C: 认知与学习状态]
-    C --> D4[Domain D: 健身训练与体态]
-    C --> D5[Domain E: 全生命周期适应]
-    
-    D1 & D2 & D3 & D4 & D5 --> E[Layer 3: 三维通用冲突审计矩阵 + Python 计算器]
-    
-    E --> F1[1D: 药理与器官毒性维<br/>eGFR/肝肾/急重症红牌]
-    E --> F2[2D: 生化与营养拮抗维<br/>植酸螯合/大肠腐败/代糖]
-    E --> F3[3D: 代射与系统应激维<br/>内毒素/昼夜节律/皮质醇]
-    
-    F1 & F2 & F3 --> G[Layer 4: 双轨方案交付 Protocol Output]
-    
-    G --> H1[【患者/家属版】<br/>24H精准作息+饮食+护理守则]
-    G --> H2[【医生呈递单】<br/>SBAR 结构化专家沟通卡]
-    G --> I[本地时间戳日志固化 SOAP Log]
+    A[新会话 / 用户问题 / 报告或照片] --> S0[Stage 0: 读取 member_index.md<br/>挂载本地档案全貌]
+    S0 --> S1[Stage 1: 意图分类与研究计划<br/>不挂载医学知识库]
+    S1 --> S2[Stage 2: 实时取证<br/>权威来源 + 日期 + 链接]
+    S2 --> S3[Stage 3: 三维流程审计<br/>问题清单 + 计算器]
+    S3 --> S35[Stage 3.5: 交付前自审<br/>来源/数值/一致性/红队/红旗]
+    S35 --> S4[Stage 4: 患者版 + SBAR<br/>带时间戳写回并更新 Index]
+    S4 --> A
 ```
 
----
+五类意图（临床、身体保健与营养、认知与学习、健身训练、全生命周期）只用于规划“要研究什么”，不是知识库目录，也不代表固定疾病清单。
 
-## 🔥 核心功能特色 (Key Features)
+## 🔥 核心能力
 
-### 1. ⚙️ 通用元架构与五大健康域自适应
-拒绝硬编码！无论是“肾病多药联合”、“雄脱与皮肤针清护理”、“考前脑雾与学习昏沉”，还是“深蹲膝痛与蛋白质分配”，Agent 均能自动识别意图并挂载对应领域知识库。
+### 1. 现查现证
 
-### 2. 🚨 三维立体通用冲突与拮抗审计矩阵 (3D Audit Engine)
-* **1D 药理与毒性维**：处方药冲突、肝肾毒性 (eGFR/肌酐)、**急重症红牌预警**（胸痛/呼吸困难等强制引导 120）。
-* **2D 生化与营养拮抗维**：
-  * **植酸/草酸**强力螯合二价阳离子（锌/铁/钙）致暗黄/脱发。
-  * 单餐蛋白质负荷 > 40g 导致大肠发酵腐败产生**硫化氢 (H2S)** 与臭屁。
-  * 代糖（三氯蔗糖）破坏肠道双歧杆菌。
-* **3D 代射与系统应激维**：高 FODMAPs 食物引发轻度**内毒素血症 (LPS)** 与**脑雾**；熬夜与醒后卧床看手机抑制**皮质醇唤醒反应 (CAR)**。
+[`resources/protocols/evidence_sourcing.md`](resources/protocols/evidence_sourcing.md) 规定：
 
-### 3. 🐍 内置 Python 临床与运动计算器 (`clinical_calculator.py`)
-避免大模型数值幻觉！内置可直接运行的工具包：
+* 哪些问题必须联网查证；
+* 权威指南、官方机构、系统综述和原始研究的优先级；
+* 每条关键结论的来源、日期和链接格式；
+* 证据不足或冲突时如何表达不确定性；
+* 不把查到的医学事实固化为仓库知识。
+
+### 2. 本地持久化与开窗即读
+
+每位成员目录都以 [`member_index.md`](resources/templates/member_index.md) 作为入口。Index 指向成员档案卡、健康时间轴、现用干预、SOAP 和 SBAR 文件，并记录最后更新时间、未决问题和下次复查。
+
+推荐的会话顺序：
+
+```text
+member_index.md
+  → family_member_profile.md + active_interventions.md
+  → 按问题展开 health_timeline_log.md / SOAP / SBAR
+  → 研究、计算、输出
+  → 写回档案并更新 member_index.md
+```
+
+### 3. 严谨数值计算
+
+所有体检数据、单位换算、用药剂量、肾功能、营养、代谢和风险指数都应调用：
+
 ```bash
 python scripts/clinical_calculator.py
 ```
-* `calculate_egfr`：CKD-EPI 2021 肾功能精准分期
-* `calculate_bmi_bmr_tdee`：代谢与健身热量基线
-* `calculate_macronutrient_distribution`：蛋白质平摊与大肠发酵预警
-* `evaluate_sleep_circadian_risk`：昼夜节律与脑雾风险指数
 
-### 4. 📄 SBAR 医患双轨输出与 SOAP 格式化归档
-* **患者/家属版**：无医学门槛的 24H 康复计划、膳食替换公式、护理守则。
-* **医生呈递单 (SBAR Ticket)**：Situation, Background, Assessment, Recommendation 结构化卡片，面诊时直接呈递给医院专科医生。
+当前计算器包括：
 
----
+* `calculate_egfr`
+* `calculate_bmi_bmr_tdee`
+* `calculate_macronutrient_distribution`
+* `evaluate_sleep_circadian_risk`
+* `evaluate_cognitive_arousal_load`
 
-## 📂 项目文件目录树 (Project Structure)
+计算器是数值工具，不是诊断工具；输入、单位、输出和运行日期应在档案中可追溯。
+
+### 4. 三维流程审计与双轨交付
+
+审计不提供固定医学结论，而是要求 Agent 逐项核对：
+
+* 药理与器官毒性：药物清单、剂量、相互作用、特殊人群和红旗；
+* 营养与生化相互作用：饮食、补剂、服用时间和需要检索的相互作用；
+* 代谢与系统应激：睡眠、活动、压力、症状时间线和环境变化。
+
+交付时同时生成患者/家属版行动计划和医生 SBAR 沟通摘要，并把带来源的结论写回本地。
+
+### 5. 交付前自审闸门
+
+[`resources/protocols/self_review.md`](resources/protocols/self_review.md) 要求在交付前检查：
+
+* 每条关键结论是否有来源、日期和可打开链接；
+* 所有数字是否可追溯到原始资料或 `clinical_calculator.py`，并抽查复算；
+* 证据、成员档案和会话前文是否一致；
+* 是否主动记录一个替代解释和它对置信度的影响；
+* 是否标注不确定性并漏检急重症红旗。
+
+任何一项不通过，都必须回到对应阶段修正，不能直接输出。
+
+## 📂 项目结构
 
 ```text
 family-doctor-agent-skill/
-├── README.md                            # 项目主页（中文）
-├── README_EN.md                         # 项目主页（英文）
-├── AGENTS.md                            # 给 AI Coding Agent 的读取指令规范
-├── SKILL.md                             # 3.0 通用元架构主控制中心定义
-├── LICENSE                              # MIT 开源许可协议
-├── CONTRIBUTING.md                      # 社区贡献指南
-├── .gitignore                           # Git 忽略配置
+├── README.md
+├── README_EN.md
+├── AGENTS.md
+├── SKILL.md
+├── CONTRIBUTING.md
+├── LICENSE
 ├── scripts/
-│   └── clinical_calculator.py           # 通用临床、营养、健身与节律 Python 计算器
+│   └── clinical_calculator.py
+├── tests/
+│   └── test_clinical_calculator.py
 └── resources/
-    ├── templates/                       # 标准 Schema 模板库
-    │   ├── family_member_profile.md     # 成员档案卡 (含 5 大域基线)
-    │   ├── health_timeline_log.md       # 带时间戳全量数据/照片转码 Schema
-    │   ├── active_interventions.md      # 用药/补剂/饮食/训练/作息 三维审计表
-    │   ├── soap_consultation_template.md# 标准化 SOAP 诊断随访日志模板
-    │   └── sbar_doctor_ticket.md        # 专科医生 SBAR 沟通单模板
-    ├── references/                      # 模块化参考知识库
-    │   ├── clinical_guidelines.md       # 临床疾病与用药安全 (KDIGO/AGA脱发/痤疮/正畸)
-    │   ├── functional_nutrition.md      # 功能营养学、肠脑轴、FODMAPs 与植酸手册
-    │   └── fitness_and_cognition.md     # 运动生物力学、蛋白质分配、昼夜节律与脑雾手册
-    └── examples/                        # 真实案例标杆示范
-        └── father_case_study.md         # 肾脏慢病与痛风住院全流程示例
+    ├── protocols/
+    │   ├── evidence_sourcing.md       # 如何检索、引用和处理不确定性
+    │   └── self_review.md             # 交付前自审与红队复核
+    ├── templates/
+    │   ├── member_index.md            # 开窗即读的成员入口清单
+    │   ├── family_member_profile.md   # 成员身份与长期基线
+    │   ├── health_timeline_log.md     # 带时间戳的检查与事件时间轴
+    │   ├── active_interventions.md    # 用药/补剂/饮食/训练与审计
+    │   ├── soap_consultation_template.md
+    │   └── sbar_doctor_ticket.md
+    └── examples/
+        └── father_case_study.md       # 方法落地示例
 ```
 
----
+## 🚀 快速开始
 
-## 🚀 快速开始 (Quick Start)
-
-### 1. 安装与配置 Skill
-
-#### 在 Google Antigravity / Claude Code 中安装：
-将本项目克隆或复制到您的全局 Skill 技能目录下：
 ```bash
-git clone https://github.com/YOUR_USERNAME/family-doctor-agent-skill.git ~/.gemini/config/skills/family-doctor-agent-skill
+git clone https://github.com/ZeKaiNie/family-doctor-agent-skill.git ~/.gemini/config/skills/family-doctor-agent-skill
+cd ~/.gemini/config/skills/family-doctor-agent-skill
+python scripts/clinical_calculator.py
+python -m pytest -q
 ```
 
-#### 在自定义 LLM / Custom Agent 框架中使用：
-把 `SKILL.md` 的内容作为 System Prompt 的一部分挂载，并将 `resources/` 目录作为 RAG 知识库索引即可。
+在自己的档案工作区为每位成员建立目录，并首先复制：
 
-### 2. 建立首位家庭成员档案
+1. `resources/templates/member_index.md`
+2. `resources/templates/family_member_profile.md`
+3. `resources/templates/active_interventions.md`
+4. `resources/templates/health_timeline_log.md`
 
-在您的工作区创建文件夹：`家庭健康档案库/张三/`，并套用 `resources/templates/` 下的 Schema 创建：
-1. `member_profile.md`
-2. `active_interventions.md`
-3. `health_timeline_log.md`
+新会话先读 Index，再按问题展开其它文件。涉及医学结论时遵循证据检索协议并实时查证。
 
-### 3. 发起对话与分析
+## 🔌 兼容安装
 
-在聊天框中直接向 AI 发起问诊或上传化验单/照片：
-> **示例指令**：“/family-doctor-agent-skill 我最近总觉得脑袋昏沉发懵，晚上1点睡，每天吃大量豆浆杂豆和140g蛋白质，帮我排查一下原因并调整方案。”
+本项目采用 Agent Skills 的通用 `SKILL.md` 格式，并保留一个根目录 `AGENTS.md` 作为跨 Agent 通用入口。不要为不同 Agent 复制多份正文：优先让各工具直接发现仓库中的 `SKILL.md`，或使用符号链接/路径引用指向同一文件。
 
----
+### Claude Code
 
-## 🧪 真实案例展示 (Case Studies)
+项目级安装（推荐团队共享）：
 
-<details>
-<summary><b>案例 1：慢性肾脏病 (CKD 3期) 与高尿酸 GDMT 调药审计</b></summary>
+```bash
+mkdir -p .claude/skills/family-doctor-agent-skill
+ln -s ../../../SKILL.md .claude/skills/family-doctor-agent-skill/SKILL.md
+```
 
-* **背景**：患者肌酐 160 µmol/L，尿酸 680 µmol/L，使用缬沙坦氢氯噻嗪致尿酸飙升，且尿 pH 5.0。
-* **审计结果**：氢氯噻嗪竞争性抑制尿酸排泄（禁用）；促排药苯溴马隆在酸性尿下极易致尿酸结晶梗阻（禁忌）。
-* **优化方案**：换用非布司他 + 碳酸氢钠碱化尿液 + 纯 ARB / SGLT2i 保护肾功能。
-</details>
+也可以将仓库目录放入个人技能目录 `~/.claude/skills/family-doctor-agent-skill/`。在 Claude Code 中用 `/skills` 检查发现结果；项目级 `AGENTS.md` 仍作为仓库工作规则。
 
-<details>
-<summary><b>案例 2：高蛋白发酵、大肠腐败与“肠-脑轴”脑雾</b></summary>
+### Gemini CLI / Antigravity
 
-* **背景**：65kg 体重每日集中摄入 140g 蛋白质及海量杂豆，出现严重臭屁、体胀、面部暗黄与脑袋昏沉。
-* **生化机制**：单餐蛋白负荷超标导致大肠腐败产生 H2S；杂豆高 FODMAPs 发酵致轻度内毒素血症 (LPS) 入血激活脑部小胶质细胞，引发脑雾。
-* **优化方案**：蛋白质平摊至 4 餐，杂豆换为藜麦/燕麦/白米，补甘氨酸锌应对植酸拮抗。
-</details>
+Gemini CLI 支持项目级 `.gemini/skills/`、用户级 `~/.gemini/skills/`，以及兼容别名 `.agents/skills/`。Antigravity 常用用户级 `~/.gemini/antigravity/skills/`。从仓库根执行：
 
----
+```bash
+mkdir -p .gemini/skills/family-doctor-agent-skill
+ln -s ../../../SKILL.md .gemini/skills/family-doctor-agent-skill/SKILL.md
+```
 
-## ⚖️ 临床免责声明 (Medical Disclaimer)
+Gemini CLI 中用 `/skills list` 验证；Antigravity 若使用专用目录，可把同一仓库目录链接到 `~/.gemini/antigravity/skills/family-doctor-agent-skill`。需要时先在 Gemini CLI 中启用/信任 Skills 功能。
 
-> [!CAUTION]
-> **医疗免责声明**：本开源项目 (Family Doctor Agent Skill) 仅用于学术研究、健康管理辅助及科普参考，**不构成任何形式的临床诊断、处方开具或最终医疗决策**。遇到突发急重症（如胸痛、剧烈腹痛、呼吸困难等），请立刻拨打 120 或前往正规医院急诊就诊。所有涉及药物及治疗方案的调整，务必在执业医师面诊指导下进行。
+### Cursor
 
----
+Cursor 的项目规则入口是 `.cursor/rules/`。不复制正文时，直接在 Cursor 中打开仓库并将 `SKILL.md` 作为项目上下文；如果团队已启用基于文件的规则，可在 `.cursor/rules/` 建立指向根 `SKILL.md` 的符号链接（或使用团队现有的规则引用机制），确保单一事实源仍是 `SKILL.md`。根目录 `AGENTS.md` 同时保留给其它兼容 Agent。
 
-## 🤝 贡献与开源许可 (Contributing & License)
+### Codex 与其它 AGENTS.md 兼容 Agent
 
-欢迎提交 Issue 和 Pull Request！无论是补充新的临床专科参考手册、优化 Python 计算器，还是改进 Markdown 模板，我们都无比欢迎。
+Codex 的项目级 Skills 目录是 `.agents/skills/`，用户级目录是 `~/.agents/skills/`：
 
-本项目采用 [MIT License](LICENSE) 开源协议。
+```bash
+mkdir -p .agents/skills/family-doctor-agent-skill
+ln -s ../../../SKILL.md .agents/skills/family-doctor-agent-skill/SKILL.md
+```
+
+其它遵循 `AGENTS.md` 开放格式的 Agent，直接从仓库根读取 `AGENTS.md`；该文件再指向 `SKILL.md`、证据协议和自审协议。这样无需为每个 Agent 维护一份正文。
+
+### 自定义 Agent 框架
+
+将根目录 `SKILL.md` 作为 system prompt 或可按需加载的工作流文件，把 `resources/protocols/`、`resources/templates/` 和 `scripts/` 保留为同一仓库中的文件库。启动时先读取成员档案目录的 `member_index.md`，不要把医学事实预先塞入 system prompt。
+
+## 🧪 方法落地示例
+
+[`resources/examples/father_case_study.md`](resources/examples/father_case_study.md) 展示如何用统一文件名、时间戳、干预审计和随访模板组织一个家庭成员档案；档案入口应为 `member_index.md`。
+
+## ⚖️ 免责声明
+
+本项目用于研究、健康管理辅助和与医生沟通的结构化记录，不构成医疗诊断、处方或最终决策。出现急重症红旗时请立即联系急救或前往正规医疗机构；所有药物和治疗调整遵循执业医生意见。
+
+## 🤝 贡献
+
+欢迎改进协议、模板、计算器和测试。请不要把具体医学事实、固定剂量表或会过时的指南摘要提交到仓库；需要表达医学结论时，改进“如何检索、引用和记录”的方法。
+
+本项目采用 [MIT License](LICENSE)。
